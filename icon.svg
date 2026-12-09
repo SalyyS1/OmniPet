@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="64" fill="#122922"/>
-  <circle cx="256" cy="256" r="212" fill="none" stroke="#34D399" stroke-width="14"/>
-  <text x="256" y="284" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="196" font-weight="700" fill="#ECFDF5">OP</text>
-  <text x="256" y="426" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="4" fill="#34D399">OMNIPET</text>
-</svg>
