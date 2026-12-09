@@ -1,0 +1,45 @@
+schemaVersion: 2
+definitionId: frost_owl
+revision: 1
+classification:
+  tier: B
+icon:
+  head:
+    source: TEXTURE_URL
+    value: "https://textures.minecraft.net/texture/6536de973f0d57d4d1c9b3cce7940982c2dcd90b913e1f6d5606616dd476bf5d"
+display:
+  provider: HEAD
+  model: null
+  name: "<aqua>Frost Owl</aqua>"
+behavior:
+  pattern: ORBIT
+  followDistance: 2.4
+  heightOffset: 1.25
+  orbitRadius: 1.4
+  scale: 0.95
+stats:
+  - id: MAX_MANA
+    modifierType: FLAT
+    min: 10.0
+    max: 25.0
+  - id: SKILL_DAMAGE
+    modifierType: RELATIVE
+    min: 3.0
+    max: 7.0
+rarity:
+  bands:
+    - id: common
+      qualityMin: 0.0
+      qualityMax: 60.0
+      weight: 60.0
+      hatchMultiplier: 1.0
+    - id: rare
+      qualityMin: 60.0
+      qualityMax: 90.0
+      weight: 30.0
+      hatchMultiplier: 1.15
+    - id: mythic
+      qualityMin: 90.0
+      qualityMax: 100.0
+      weight: 10.0
+      hatchMultiplier: 1.35

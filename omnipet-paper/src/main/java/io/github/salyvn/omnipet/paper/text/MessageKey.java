@@ -513,7 +513,16 @@ public enum MessageKey {
     HUB_STUDIO("hub.studio", "<light_purple>Pet Studio</light_purple>"),
     HUB_STUDIO_HINT("hub.studio-hint", "<gray>Browse and edit pet definitions.</gray>"),
     HUB_BACK("hub.back", "<yellow>Back to hub</yellow>"),
-    HUB_FAILURE("hub.failure", "<red>OmniPet: <detail>.</red>");
+    HUB_FAILURE("hub.failure", "<red>OmniPet: <detail>.</red>"),
+
+    // --- version and update checker ----------------------------------------------------------
+    VERSION_CURRENT("version.current", "<gold>OmniPet</gold> <gray>version</gray> <white>v<detail></white>"),
+    VERSION_DISABLED("version.disabled", "<gray>Update checks are disabled in config.yml.</gray>"),
+    VERSION_CHECKING("version.checking", "<gray>Checking for updates asynchronously...</gray>"),
+    VERSION_UP_TO_DATE("version.up-to-date", "<green>OmniPet v<detail> is up to date.</green>"),
+    VERSION_UPDATE_AVAILABLE("version.update-available",
+            "<yellow>OmniPet update available:</yellow> <white>v<status></white> <gray>(<detail>)</gray>"),
+    VERSION_CHECK_FAILED("version.check-failed", "<gray>Update check unavailable (offline or rate-limited).</gray>");
 
     private final String path;
     private final String defaultValue;

@@ -30,7 +30,8 @@ public final class OmniPetConfigLoader {
      * {@code docs/integrations.md}.
      */
     private static final Set<String> ROOT_KEYS =
-            Set.of("storage", "runtime", "render", "idle-play", "progression", "items", "integrations", "gui");
+            Set.of("storage", "runtime", "render", "idle-play", "progression", "items",
+                    "integrations", "gui", "update-checker");
     private static final ItemAppearanceCodec APPEARANCES = new ItemAppearanceCodec();
 
     public LoadResult load(Path file) throws IOException {
@@ -67,12 +68,14 @@ public final class OmniPetConfigLoader {
         Map<String, Object> itemValues = optionalMap(root.get("items"), "items");
         OmniPetConfig.CultivationItems items = items(itemValues);
         GuiConfig gui = new GuiConfigLoader().parse(root.get("gui"), warnings);
+        UpdateCheckerConfig updateChecker = updateChecker(
+                optionalMap(root.get("update-checker"), "update-checker"), warnings);
         return new LoadResult(new OmniPetConfig(storage.config(), runtime, render, idlePlay, progression,
                 experienceFormulaSource(progressionValues),
                 killExperience(optionalMap(
                         progressionValues.get("killExperience"), "progression.killExperience")),
                 items,
-                appearances(itemValues, warnings), gui),
+                appearances(itemValues, warnings), gui, updateChecker),
                 legacy || storage.migratedLegacy());
     }
 
@@ -137,6 +140,11 @@ public final class OmniPetConfigLoader {
         // Serialised, not omitted: encode() is what a legacy migration writes back, so leaving gui out
         // would silently discard the operator's display and feedback settings on upgrade.
         root.put("gui", new GuiConfigLoader().encode(config.gui()));
+        LinkedHashMap<String, Object> updateChecker = new LinkedHashMap<>();
+        updateChecker.put("enabled", config.updateChecker().enabled());
+        updateChecker.put("modrinth-project-id", config.updateChecker().modrinthProjectId());
+        updateChecker.put("spigot-resource-id", config.updateChecker().spigotResourceId());
+        root.put("update-checker", updateChecker);
         return YamlDocuments.writeMap(root);
     }
 
@@ -243,6 +251,45 @@ public final class OmniPetConfigLoader {
                         "idle-play.particleSpread"),
                 integer(values.getOrDefault("particleEveryTicks", defaults.particleEveryTicks()),
                         "idle-play.particleEveryTicks"));
+    }
+
+    private static UpdateCheckerConfig updateChecker(Map<String, Object> values, Consumer<String> warnings) {
+        if (values.isEmpty()) return UpdateCheckerConfig.defaults();
+        UpdateCheckerConfig defaults = UpdateCheckerConfig.defaults();
+        boolean enabled = defaults.enabled();
+        Object rawEnabled = values.get("enabled");
+        if (rawEnabled instanceof Boolean flag) {
+            enabled = flag;
+        } else if (rawEnabled != null) {
+            warnings.accept("update-checker.enabled must be true or false; using " + enabled);
+        }
+        String modrinthId = defaults.modrinthProjectId();
+        Object rawModrinth = values.get("modrinth-project-id");
+        if (rawModrinth instanceof String text) {
+            modrinthId = text.trim();
+        } else if (rawModrinth != null) {
+            warnings.accept("update-checker.modrinth-project-id must be text; using default");
+        }
+        int spigotId = defaults.spigotResourceId();
+        Object rawSpigot = values.get("spigot-resource-id");
+        if (rawSpigot != null) {
+            try {
+                int parsed = integer(rawSpigot, "update-checker.spigot-resource-id");
+                if (parsed >= 0) {
+                    spigotId = parsed;
+                } else {
+                    warnings.accept("update-checker.spigot-resource-id must be >= 0; using 0");
+                }
+            } catch (IllegalArgumentException invalid) {
+                warnings.accept("update-checker.spigot-resource-id must be an integer; using 0");
+            }
+        }
+        for (String key : values.keySet()) {
+            if (!Set.of("enabled", "modrinth-project-id", "spigot-resource-id").contains(key)) {
+                warnings.accept("unknown config key: update-checker." + key);
+            }
+        }
+        return new UpdateCheckerConfig(enabled, modrinthId, spigotId);
     }
 
     private static PaperRuntimeSettings runtime(Map<String, Object> values) {

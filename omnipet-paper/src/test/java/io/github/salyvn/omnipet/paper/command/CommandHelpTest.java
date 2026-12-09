@@ -31,7 +31,8 @@ class CommandHelpTest {
                         "/pet hatch use-off",
                         "/pet slot",
                         "/pet skill <pet-uuid> <binding-id>",
-                        "/pet help [page]"),
+                        "/pet help [page]",
+                        "/pet version"),
                 usages);
     }
 

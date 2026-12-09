@@ -18,7 +18,7 @@ class CommandSuggestionsTest {
     void aPlainPlayerSeesTheirOwnBranchesAndNoAdminNode() {
         List<String> suggestions = suggest(PLAIN_PLAYER, true, "");
 
-        assertEquals(List.of("vault", "hatch", "slot", "skill", "help"), suggestions);
+        assertEquals(List.of("vault", "hatch", "slot", "skill", "help", "version"), suggestions);
         assertFalse(suggestions.contains("admin"));
     }
 
@@ -31,7 +31,7 @@ class CommandSuggestionsTest {
     void aSingleAdminPermissionExposesThatBranchAndNothingElse() {
         Predicate<String> releaseOnly = Set.of("omnipet.general", "omnipet.admin.release")::contains;
 
-        assertEquals(List.of("vault", "hatch", "slot", "skill", "help", "admin"), suggest(releaseOnly, true, ""));
+        assertEquals(List.of("vault", "hatch", "slot", "skill", "help", "version", "admin"), suggest(releaseOnly, true, ""));
         assertEquals(List.of("release"), suggest(releaseOnly, true, "admin", ""));
         assertEquals(List.of("list", "recover", "reconcile"), suggest(releaseOnly, true, "admin", "release", ""));
     }
@@ -72,7 +72,7 @@ class CommandSuggestionsTest {
     void consoleSeesOnlyAdminBranchesBecauseTheDispatcherRequiresAPlayerElsewhere() {
         List<String> suggestions = suggest(EVERYTHING, false, "");
 
-        assertEquals(List.of("help", "admin"), suggestions);
+        assertEquals(List.of("help", "version", "admin"), suggestions);
         assertFalse(suggestions.contains("hatch"));
         assertFalse(suggestions.contains("slot"));
         assertFalse(suggestions.contains("skill"));

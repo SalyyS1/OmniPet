@@ -2,7 +2,7 @@ name: OmniPet
 version: ${version}
 api-version: '1.21'
 authors: [SalyVn]
-description: "OmniPet greenfield foundation."
+description: "RPG companion pet system with Pet Studio, egg incubation, active slots, progression, and optional ModelEngine/MythicMobs hooks."
 website: https://github.com/SalyyS1/OmniPet
 main: io.github.salyvn.omnipet.paper.OmniPetPlugin
 

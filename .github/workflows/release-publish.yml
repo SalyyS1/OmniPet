@@ -1,0 +1,66 @@
+name: Release Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (for example v1.0.0)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Verify and build OmniPet JAR
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean check assemble --no-daemon -Dorg.gradle.jvmargs="-Xmx896m -XX:MaxMetaspaceSize=320m"
+
+      - name: Publish to Modrinth, Hangar, and GitHub Releases
+        uses: Kira-NT/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID || 'omnipet' }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          hangar-id: OmniPet
+          hangar-token: ${{ secrets.HANGAR_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          files: |
+            omnipet-paper/build/libs/OmniPet-*.jar
+          changelog-file: CHANGELOG.md
+          loaders: |
+            paper
+            purpur
+            folia
+          game-versions: |
+            1.21
+            1.21.1
+            1.21.4
+            1.21.5
+            1.21.8
+            1.21.11
+            26.1
+          version-type: release
+
+      - name: Sync Modrinth project description
+        if: ${{ secrets.MODRINTH_TOKEN != '' }}
+        uses: funnyboy-roks/modrinth-auto-desc@v1
+        with:
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID || 'omnipet' }}
+          readme-file: README.md

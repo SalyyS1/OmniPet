@@ -1,0 +1,7 @@
+schemaVersion: 1
+eggId: moss_golem_egg
+tier: D
+baseDuration: 10m
+candidates:
+  - definitionId: moss_golem
+    weight: 1

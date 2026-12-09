@@ -1,0 +1,44 @@
+schemaVersion: 2
+definitionId: ember_fox
+revision: 1
+classification:
+  tier: C
+icon:
+  head:
+    source: TEXTURE_URL
+    value: "https://textures.minecraft.net/texture/dd871e28db04d3711792e0fa549e997f846ac950412ba091a606f324459d38d3"
+display:
+  provider: HEAD
+  model: null
+  name: "<gold>Ember Fox</gold>"
+behavior:
+  pattern: HOP
+  followDistance: 2.2
+  heightOffset: 0.35
+  scale: 0.9
+stats:
+  - id: ATTACK_DAMAGE
+    modifierType: FLAT
+    min: 1.5
+    max: 3.5
+  - id: MOVEMENT_SPEED
+    modifierType: RELATIVE
+    min: 2.0
+    max: 5.0
+rarity:
+  bands:
+    - id: common
+      qualityMin: 0.0
+      qualityMax: 60.0
+      weight: 65.0
+      hatchMultiplier: 1.0
+    - id: rare
+      qualityMin: 60.0
+      qualityMax: 90.0
+      weight: 27.0
+      hatchMultiplier: 1.15
+    - id: mythic
+      qualityMin: 90.0
+      qualityMax: 100.0
+      weight: 8.0
+      hatchMultiplier: 1.35

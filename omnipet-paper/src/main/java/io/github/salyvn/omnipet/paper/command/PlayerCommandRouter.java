@@ -3,6 +3,7 @@ package io.github.salyvn.omnipet.paper.command;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -21,14 +22,24 @@ public final class PlayerCommandRouter {
     private final PlayerHatchCommandTarget hatches;
     private final PlayerSkillCommandTarget skills;
     private final SlotPurchaseTarget slotPurchases;
+    private final Consumer<CommandSender> versionReporter;
 
     public PlayerCommandRouter(
             PlayerHatchCommandTarget hatches,
             PlayerSkillCommandTarget skills,
             SlotPurchaseTarget slotPurchases) {
+        this(hatches, skills, slotPurchases, null);
+    }
+
+    public PlayerCommandRouter(
+            PlayerHatchCommandTarget hatches,
+            PlayerSkillCommandTarget skills,
+            SlotPurchaseTarget slotPurchases,
+            Consumer<CommandSender> versionReporter) {
         this.hatches = hatches;
         this.skills = skills;
         this.slotPurchases = slotPurchases;
+        this.versionReporter = versionReporter;
     }
 
     /** @return whether these tokens were a player branch, handled or refused */
@@ -38,11 +49,25 @@ public final class PlayerCommandRouter {
         if (tokens.isEmpty()) return false;
         return switch (tokens.getFirst().toLowerCase(java.util.Locale.ROOT)) {
             case "help" -> help(sender, player, tokens);
+            case "version" -> version(sender);
             case "hatch" -> hatch(sender, player, tokens);
             case "skill" -> skill(sender, player, tokens);
             case "slot" -> slot(sender, player, tokens);
             default -> false;
         };
+    }
+
+    private boolean version(CommandSender sender) {
+        if (!sender.hasPermission(AdminPetCommandParser.GENERAL_PERMISSION)) {
+            sender.sendMessage("OmniPet: you do not have permission to view version info.");
+            return true;
+        }
+        if (versionReporter == null) {
+            sender.sendMessage("OmniPet: version reporting is not available yet.");
+            return true;
+        }
+        versionReporter.accept(sender);
+        return true;
     }
 
     /** Matched before any numeric parsing, so {@code help} can never be read as a vault page. */

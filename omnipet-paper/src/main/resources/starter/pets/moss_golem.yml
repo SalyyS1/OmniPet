@@ -1,0 +1,44 @@
+schemaVersion: 2
+definitionId: moss_golem
+revision: 1
+classification:
+  tier: D
+icon:
+  head:
+    source: TEXTURE_URL
+    value: "https://textures.minecraft.net/texture/89091d79ea0f55ef7ef94a731f5e83c8a6b0d6f49e8a8d96f0e4f2d4b0f3e6d1"
+display:
+  provider: HEAD
+  model: null
+  name: "<green>Moss Golem</green>"
+behavior:
+  pattern: FOLLOW
+  followDistance: 2.5
+  heightOffset: 0.2
+  scale: 1.05
+stats:
+  - id: MAX_HEALTH
+    modifierType: FLAT
+    min: 2.0
+    max: 6.0
+  - id: DEFENSE
+    modifierType: FLAT
+    min: 2.0
+    max: 5.0
+rarity:
+  bands:
+    - id: common
+      qualityMin: 0.0
+      qualityMax: 65.0
+      weight: 70.0
+      hatchMultiplier: 1.0
+    - id: rare
+      qualityMin: 65.0
+      qualityMax: 92.0
+      weight: 24.0
+      hatchMultiplier: 1.15
+    - id: mythic
+      qualityMin: 92.0
+      qualityMax: 100.0
+      weight: 6.0
+      hatchMultiplier: 1.35

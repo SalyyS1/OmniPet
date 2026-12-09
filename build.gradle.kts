@@ -2,10 +2,11 @@ import java.util.zip.ZipFile
 
 plugins {
     base
+    id("com.modrinth.minotaur") version "2.8.7"
 }
 
 group = "io.github.salyvn"
-version = providers.gradleProperty("pluginVersion").orElse("3.0.0-SNAPSHOT").get()
+version = providers.gradleProperty("pluginVersion").orElse("1.0.0").get()
 val distributionJar = layout.projectDirectory.file("omnipet-paper/build/libs/OmniPet-$version.jar")
 val repositoryRoot = layout.projectDirectory.asFile.toPath()
 
@@ -115,4 +116,15 @@ tasks.named("build") {
 
 tasks.named<Delete>("clean") {
     dependsOn(subprojects.map { "${it.path}:clean" })
+}
+
+modrinth {
+    token.set(System.getenv("MODRINTH_TOKEN") ?: "")
+    projectId.set(System.getenv("MODRINTH_PROJECT_ID") ?: "omnipet")
+    versionNumber.set(project.version.toString())
+    versionType.set("release")
+    uploadFile.set(distributionJar.asFile)
+    gameVersions.addAll("1.21", "1.21.1", "1.21.4", "1.21.5", "1.21.8", "1.21.11", "26.1")
+    loaders.addAll("paper", "purpur", "folia")
+    syncBodyFrom.set(rootProject.file("README.md").readText())
 }

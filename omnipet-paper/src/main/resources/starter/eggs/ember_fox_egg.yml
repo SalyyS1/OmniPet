@@ -1,0 +1,7 @@
+schemaVersion: 1
+eggId: ember_fox_egg
+tier: C
+baseDuration: 15m
+candidates:
+  - definitionId: ember_fox
+    weight: 1

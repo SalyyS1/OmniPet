@@ -1,0 +1,11 @@
+schemaVersion: 1
+eggId: starter_companion_egg
+tier: D
+baseDuration: 10m
+candidates:
+  - definitionId: moss_golem
+    weight: 5
+  - definitionId: ember_fox
+    weight: 3
+  - definitionId: frost_owl
+    weight: 2

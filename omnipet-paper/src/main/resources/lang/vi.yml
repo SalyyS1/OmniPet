@@ -360,3 +360,11 @@ gui:
     decision-sync: "<gray>Chỉ thử lại việc kiểm tra quyền bên ngoài; không đồng tiền nào dịch chuyển.</gray>"
     tx-gone: "<yellow>OmniPet: giao dịch đó đã được đối soát; danh sách đã được làm mới.</yellow>"
     tx-load-failed: "<red>OmniPet: không đọc được danh sách giao dịch chờ xử lý.</red>"
+
+version:
+  current: "<gold>OmniPet</gold> <gray>v<detail></gray>"
+  disabled: "<gray>OmniPet: update-checker disabled.</gray>"
+  checking: "<gray>OmniPet: checking for updates...</gray>"
+  up-to-date: "<green>OmniPet v<detail> (latest)</green>"
+  update-available: "<yellow>OmniPet v<status></yellow> <gray>(<detail>)</gray>"
+  check-failed: "<gray>OmniPet: update check unavailable.</gray>"

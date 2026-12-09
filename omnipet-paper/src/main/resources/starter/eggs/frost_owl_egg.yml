@@ -1,0 +1,7 @@
+schemaVersion: 1
+eggId: frost_owl_egg
+tier: B
+baseDuration: 30m
+candidates:
+  - definitionId: frost_owl
+    weight: 1

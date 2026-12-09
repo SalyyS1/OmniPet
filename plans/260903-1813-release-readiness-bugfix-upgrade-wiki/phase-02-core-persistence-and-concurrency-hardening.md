@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Core persistence and concurrency hardening"
-status: pending
+status: in-progress
 priority: P1
 effort: "2.5d"
 dependencies: [1]
@@ -68,16 +68,16 @@ Fix the omnipet-core P1 (shared SnakeYAML instances race under async loads and q
 
 ## Todo
 
-- [ ] ThreadLocal Yaml + parallel-load test
-- [ ] Lock registry: owner thread, bounded wait, nested-acquire error, holder introspection for tests + tests
-- [ ] Journal lock maps refcounted + evicting (purchase, cultivation)
-- [ ] BoundedFiles helper adopted by repos/journals
-- [ ] Read-path quarantine narrowed to codec-classified failures + test
-- [ ] Skip-and-report stray files in 3 scanners
+- [x] ThreadLocal Yaml + parallel-load test (`85e7361`; `YamlDocumentsConcurrencyTest`, 8 threads x 200 rounds asserting exact decodes)
+- [x] Lock registry: owner thread, bounded wait, nested-acquire error, holder introspection for tests + tests (`85e7361`; nested acquire throws `IllegalStateException`, file wait bounded at 30s, `isLocallyHeld`/`ownerThread` exposed; `SlotPurchaseRecovery.resolveKnown` gained a state-passing overload so the purchase path no longer re-reads under its own lock)
+- [x] Journal lock maps refcounted + evicting (purchase, cultivation) (`01d0a85`; shared `KeyedLockRegistry`, cultivation moved off bare `synchronized` to per-token locks)
+- [x] BoundedFiles helper adopted by repos/journals (`85e7361`, `01d0a85`, `9674472`; player state 4 MiB, definitions 1 MiB, cultivation 16 KiB)
+- [x] Read-path quarantine narrowed to codec-classified failures + test (`85e7361`; only `YAMLException`/`IllegalArgumentException` quarantine, oversize-file test proves the file stays put)
+- [x] Skip-and-report stray files in 3 scanners (`01d0a85` cultivation, `9674472` definitions via a problem sink + purchase-scan null-key filter; definition lock map also moved onto the evicting registry)
 - [ ] Terminal-record archival for escrow, purchase, cultivation-action journals; cultivation scan bounded
-- [ ] Token-cap exemption for cancel/complete
-- [ ] Stamina no-op at cap + fingerprint exclusion
-- [ ] INTERNAL_ATTEMPTING before internal delivery; corrupt-outbox statuses
+- [x] Token-cap exemption for cancel/complete (`75e0709`; terminal actions pass a full list without growing it, `setRemaining(0)` counts as terminal, reduce stays capped — old test still pins that)
+- [x] Stamina no-op at cap + fingerprint exclusion (`75e0709`; `regenerateStamina` returns the same state at cap, `petFingerprint` drops `stamina`/`lastStaminaEpochMillis` only, with a test that a level-up still changes it)
+- [x] INTERNAL_ATTEMPTING before internal delivery; corrupt-outbox statuses (`426ccc5`; new `InternalState.ATTEMPTING` persisted before the port is called, interrupted attempts reported not replayed, capacity/failure outcomes revert to PENDING, `isUsable` now decodes every entry, `longValue` rejects inexact numbers, `recoverExternal` recursion → bounded loop)
 - [ ] P3 batch: hatch sort + splitmix64-v2, EXP saturate, stable bindingId, cooldown cap, RawNodeValues guard, delete EffectBudget (fleet-budget evidence test kept, counter inlined), purchase-journal identity check, definition-repo single scan + lock eviction, AtomicFileStore parent fsync
 - [ ] Migration contract written: one-way changes enumerated, one log line each, backup + no-downgrade statement
 - [ ] Green: `gradlew :omnipet-core:test` then full build

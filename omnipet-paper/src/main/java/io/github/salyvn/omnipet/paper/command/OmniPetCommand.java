@@ -400,7 +400,7 @@ public final class OmniPetCommand implements BasicCommand {
      */
     private PlayerCommandRouter playerRouter() {
         return new PlayerCommandRouter(hatches, skills,
-                slotPurchases == null ? null : slotPurchases::open);
+                slotPurchases == null ? null : slotPurchases::open, versionReporter);
     }
 
     /** Everything under {@code admin}, shared verbatim with the standalone {@code /petadmin}. */
@@ -435,6 +435,13 @@ public final class OmniPetCommand implements BasicCommand {
      * <p>Set after construction like the transaction menu, and absent in the narrower constructors the
      * tests use, where the area reports itself unavailable rather than throwing.
      */
+    private volatile java.util.function.Consumer<CommandSender> versionReporter;
+
+    /** Wires version reporting for /pet version and /pet admin version. */
+    public void bindVersion(java.util.function.Consumer<CommandSender> target) {
+        this.versionReporter = target;
+    }
+
     private volatile StatDiagnosticTarget statDiagnostics;
 
     /** Wires the stat diagnostic. Called once from {@code onEnable}. */
@@ -483,7 +490,11 @@ public final class OmniPetCommand implements BasicCommand {
                 new AdminArea("stats", "omnipet.admin.reload",
                         "OmniPet: you do not have permission to inspect pet stats.",
                         "OmniPet: stat diagnostics are not available yet.",
-                        statDiagnostics == null ? null : this::dispatchStatDiagnostics));
+                        statDiagnostics == null ? null : this::dispatchStatDiagnostics),
+                new AdminArea("version", "omnipet.admin.reload",
+                        "OmniPet: you do not have permission to check version status.",
+                        "OmniPet: version reporting is not available yet.",
+                        versionReporter == null ? null : (sender, ignored) -> versionReporter.accept(sender)));
     }
 
     /**

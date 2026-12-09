@@ -40,6 +40,8 @@ public final class OmniPetCommandTree {
                         CommandSpec.of("help", "List the commands you can use")
                                 .args("[page]")
                                 .permission(AdminPetCommandParser.GENERAL_PERMISSION),
+                        CommandSpec.of("version", "Show OmniPet version and update status")
+                                .permission(AdminPetCommandParser.GENERAL_PERMISSION),
                         admin())
                 .build();
     }
@@ -71,6 +73,8 @@ public final class OmniPetCommandTree {
                                 .permission(AdminPetCommandParser.MANAGE_PET_PERMISSION)
                                 .playerOnly(),
                         CommandSpec.of("reload", "Reload config, messages, and definitions")
+                                .permission("omnipet.admin.reload"),
+                        CommandSpec.of("version", "Show OmniPet version and update status")
                                 .permission("omnipet.admin.reload"),
                         adminItem(),
                         adminEgg(),

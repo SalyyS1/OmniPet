@@ -273,6 +273,18 @@ items:
 
 
 # ----------------------------------------------------------------------------------------------
+#  UPDATE CHECKER - asynchronous release notifications for server operators
+# ----------------------------------------------------------------------------------------------
+#  Queries Modrinth (and optionally SpigotMC) off the main thread on startup. Notifies console
+#  and joining administrators with omnipet.admin.reload when a newer release is published.
+# ----------------------------------------------------------------------------------------------
+update-checker:
+  enabled: true
+  modrinth-project-id: "omnipet"
+  spigot-resource-id: 0
+
+
+# ----------------------------------------------------------------------------------------------
 #  GUI - menus, sounds, and on-screen feedback
 # ----------------------------------------------------------------------------------------------
 #  OPTIONAL SECTION. Delete the whole thing and OmniPet behaves exactly as it did before this
@@ -342,7 +354,7 @@ gui:
 
   # Which language pack to read, as a file name in lang/. Ships with:
   #   en   built-in English (no file; this is the plugin's own text)
-  #   vi   Tiếng Việt
+  #   vi   Vietnamese (optional translation pack)
   #
   # Bundled packs are copied into lang/ on first start and NEVER overwritten afterwards, so your
   # edits survive an upgrade. Add your own by dropping lang/<name>.yml beside them.

@@ -19,7 +19,14 @@ import io.github.salyvn.omnipet.core.persistence.RegistrySnapshot;
 import io.github.salyvn.omnipet.core.studio.StudioStat;
 
 public final class DeterministicHatchRollService {
-    public static final String ALGORITHM_ID = "splitmix64-v1";
+    /**
+     * Identifies the roll algorithm recorded on every hatched pet.
+     *
+     * <p>Bumped to v2 when candidate and rarity-band ordering stopped depending on YAML layout. Existing
+     * pets keep the ID they were rolled under, so a stored result is never reinterpreted by rules it was
+     * not produced with — the version is the whole reason those records stay readable.
+     */
+    public static final String ALGORITHM_ID = "splitmix64-v2";
     private final PetIncubationProfileReader profileReader = new PetIncubationProfileReader();
 
     public HatchRollResult roll(UUID incubationId, EggDefinition egg, RegistrySnapshot registry, long seed) {
@@ -29,9 +36,15 @@ public final class DeterministicHatchRollService {
 
         List<CandidateProfile> candidates = validateCandidates(egg, registry.definitions());
         SplitMix64 random = new SplitMix64(seed);
+        // Weighted selection walks the list in order, so the order decides which candidate a given roll
+        // lands on. Taking it from the YAML meant re-indenting an egg file — or an editor rewriting it —
+        // silently changed what every future seed hatches. Sorting by ID makes the outcome a function of
+        // the content rather than of the file layout.
         CandidateProfile selected = select(candidates, CandidateProfile::weight, random.nextUnitDouble());
-        HatchRarityBand rarity = select(
-                selected.profile().rarityBands(), HatchRarityBand::weight, random.nextUnitDouble());
+        List<HatchRarityBand> bands = selected.profile().rarityBands().stream()
+                .sorted(Comparator.comparing(HatchRarityBand::id))
+                .toList();
+        HatchRarityBand rarity = select(bands, HatchRarityBand::weight, random.nextUnitDouble());
         double quality = range(rarity.qualityMinimum(), rarity.qualityMaximum(), random.nextUnitDouble());
         List<RealizedStat> stats = realizeStats(selected.profile().stats(), quality, seed);
         long duration = duration(egg.baseActiveMillis(), rarity.hatchMultiplier());
@@ -72,9 +85,10 @@ public final class DeterministicHatchRollService {
             if (definition.tier() != egg.tier()) {
                 throw new IllegalArgumentException("egg candidate tier does not match egg tier: " + candidate.definitionId());
             }
-            result.add(new CandidateProfile(candidate.weight(), profileReader.read(definition)));
+            result.add(new CandidateProfile(candidate.definitionId(), candidate.weight(), profileReader.read(definition)));
         }
         positiveFiniteTotal(result.stream().mapToDouble(CandidateProfile::weight).sum(), "candidate weights");
+        result.sort(Comparator.comparing(CandidateProfile::definitionId));
         return List.copyOf(result);
     }
 
@@ -172,7 +186,7 @@ public final class DeterministicHatchRollService {
         return value ^ (value >>> 31);
     }
 
-    private record CandidateProfile(double weight, PetIncubationProfile profile) {}
+    private record CandidateProfile(String definitionId, double weight, PetIncubationProfile profile) {}
     private interface Weight<T> { double value(T value); }
 
     private static final class SplitMix64 {

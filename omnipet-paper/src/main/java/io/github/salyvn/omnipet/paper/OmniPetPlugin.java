@@ -45,6 +45,8 @@ import io.github.salyvn.omnipet.paper.feedback.FeedbackService;
 import io.github.salyvn.omnipet.paper.feedback.FeedbackSettings;
 import io.github.salyvn.omnipet.paper.config.OmniPetConfig;
 import io.github.salyvn.omnipet.paper.config.OmniPetConfigLoader;
+import io.github.salyvn.omnipet.paper.config.StarterCatalogSeeder;
+import io.github.salyvn.omnipet.paper.update.UpdateChecker;
 import io.github.salyvn.omnipet.paper.economy.EconomyProviderLifecycleListener;
 import io.github.salyvn.omnipet.paper.economy.PaperEconomyProviderRegistry;
 import io.github.salyvn.omnipet.paper.economy.SlotTransactionAdminController;
@@ -132,6 +134,7 @@ public final class OmniPetPlugin extends JavaPlugin {
     private Path messagesFile;
     private Path dataRoot;
     private PlacedEggServices placedEggs;
+    private UpdateChecker updateChecker;
 
     @Override
     public void onEnable() {
@@ -163,6 +166,7 @@ public final class OmniPetPlugin extends JavaPlugin {
             Messages.bind(loadMessages());
             Phase4PaperConfig phase4Config = activeConfig.storage();
             migrateLegacyEggDefinitions(dataRoot);
+            StarterCatalogSeeder.seedIfEmpty(dataRoot, note -> getLogger().info("OmniPet: " + note));
             YamlPetDefinitionRepository definitions = new YamlPetDefinitionRepository(dataRoot.resolve("pets"));
             playerStates = new FilePlayerStateRepository(dataRoot.resolve("data/players"));
             incubation = PaperIncubationServices.open(dataRoot, playerStates);
@@ -317,10 +321,13 @@ public final class OmniPetPlugin extends JavaPlugin {
                     this,
                     economyProviders,
                     luckPermsEntitlements), this);
+            updateChecker = new UpdateChecker(this, activeConfig.updateChecker());
+            getServer().getPluginManager().registerEvents(updateChecker, this);
             registerCommands();
             registerSkillTriggers();
             petRuntime.start();
             incubationCoordinator.start();
+            updateChecker.checkAsync();
             getServer().getOnlinePlayers().forEach(player -> {
                 playerPets.reconcile(player);
                 incubationCoordinator.onJoin(player);
@@ -412,6 +419,7 @@ public final class OmniPetPlugin extends JavaPlugin {
                     () -> viewer.sendMessage(io.github.salyvn.omnipet.paper.text.Messages.line(
                             io.github.salyvn.omnipet.paper.text.MessageKey.GUI_ADMIN_TX_LOAD_FAILED))));
             command.bindStatDiagnostics(ownerBuffs::diagnose);
+            command.bindVersion(updateChecker::sendVersionReport);
             event.registrar().register(
                     FoundationCommandContract.NAME, FoundationCommandContract.ALIASES, command);
             // The same administration without the second word. Routes into the router /pet already
@@ -449,6 +457,9 @@ public final class OmniPetPlugin extends JavaPlugin {
                 getLogger().warning("Idle-play settings changed; restart the server to activate them safely.");
             }
             activeConfig = staged;
+            if (updateChecker != null) {
+                updateChecker.updateConfig(staged.updateChecker());
+            }
             GuiSettings.bind(staged.gui());
             feedback.apply(stagedFeedback);
             Messages.bind(stagedMessages);

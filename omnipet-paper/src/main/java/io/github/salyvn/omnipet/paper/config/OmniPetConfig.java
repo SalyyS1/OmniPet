@@ -17,9 +17,25 @@ public record OmniPetConfig(
         io.github.salyvn.omnipet.core.progression.KillExperienceRules killExperience,
         CultivationItems cultivationItems,
         ItemAppearances appearances,
-        GuiConfig gui) {
+        GuiConfig gui,
+        UpdateCheckerConfig updateChecker) {
     /** The EXP formula used when {@code progression.defaultExperienceFormula} is absent. */
     public static final String DEFAULT_EXPERIENCE_FORMULA = "100 + level * 25 + evolution * 100";
+
+    public OmniPetConfig(
+            Phase4PaperConfig storage,
+            PaperRuntimeSettings runtime,
+            PaperHeadRendererSettings render,
+            IdlePlaySettings idlePlay,
+            ProgressionConfig progression,
+            String experienceFormulaSource,
+            io.github.salyvn.omnipet.core.progression.KillExperienceRules killExperience,
+            CultivationItems cultivationItems,
+            ItemAppearances appearances,
+            GuiConfig gui) {
+        this(storage, runtime, render, idlePlay, progression, experienceFormulaSource,
+                killExperience, cultivationItems, appearances, gui, UpdateCheckerConfig.defaults());
+    }
 
     public OmniPetConfig {
         storage = Objects.requireNonNull(storage, "storage config");
@@ -41,6 +57,7 @@ public record OmniPetConfig(
         cultivationItems = Objects.requireNonNull(cultivationItems, "cultivation item config");
         appearances = appearances == null ? ItemAppearances.defaults() : appearances;
         gui = gui == null ? GuiConfig.defaults() : gui;
+        updateChecker = updateChecker == null ? UpdateCheckerConfig.defaults() : updateChecker;
     }
 
     /**

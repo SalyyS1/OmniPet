@@ -78,7 +78,7 @@ tasks.jar {
 
     from(provider {
         configurations.runtimeClasspath.get()
-            .filter { it.name.endsWith(".jar") }
+            .filter { it.name.endsWith(".jar") && !it.name.startsWith("snakeyaml-") }
             .map { zipTree(it) }
     })
 }
