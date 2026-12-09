@@ -13,3 +13,5 @@ server/
 target/
 .DS_Store
 dist/
+
+plans/
